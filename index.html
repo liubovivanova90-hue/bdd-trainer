@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Бесплатный тренажёр вопросов по безопасности дорожного движения">
+  <title>БДД Тренажёр</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" id="brandLink" aria-label="На главную">
+        <span class="brand-mark">БДД</span>
+        <span>
+          <strong>Тренажёр</strong>
+          <small>Безопасность дорожного движения</small>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="load-status" id="loadStatus">Загрузка вопросов…</span>
+        <button class="icon-button" id="themeToggle" type="button" title="Переключить тему" aria-label="Переключить тему">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="view" id="setupView">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Подготовка к аттестации</p>
+          <h1>Тренируйтесь по билетам БДД</h1>
+          <p class="hero-text">Выбирайте тему или случайный билет. Ответы проверяются сразу, а результат сохраняется в этом браузере.</p>
+          <div class="hero-pills">
+            <span>14 тем</span>
+            <span id="questionCountPill">286 вопросов</span>
+            <span>Без регистрации</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <span class="card-label">Последняя тренировка</span>
+            <span class="status-dot"></span>
+          </div>
+          <strong id="lastResult">Пока нет результата</strong>
+          <span id="statsSummary">Начните первую тренировку</span>
+          <button class="text-button" id="clearStats" type="button">Сбросить статистику</button>
+        </div>
+      </div>
+
+      <div class="setup-panel panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Новый запуск</p>
+            <h2>Выберите режим</h2>
+          </div>
+          <span class="keyboard-hint">Ответы сохраняются локально</span>
+        </div>
+
+        <div class="mode-grid" role="group" aria-label="Режим тренировки">
+          <button class="mode-card is-active" type="button" data-mode="ticket">
+            <span class="mode-icon">↗</span>
+            <span>
+              <strong>Случайный билет</strong>
+              <small>20 вопросов за 20 минут</small>
+            </span>
+          </button>
+          <button class="mode-card" type="button" data-mode="theme">
+            <span class="mode-icon">≡</span>
+            <span>
+              <strong>По теме</strong>
+              <small>Повторяйте выбранный раздел</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field field-theme" id="themeField">
+            <span>Тема</span>
+            <select id="themeSelect" disabled></select>
+          </label>
+          <label class="field" id="questionLimitField" hidden>
+            <span>Количество вопросов</span>
+            <select id="questionLimit">
+              <option value="all">Все вопросы темы</option>
+              <option value="20">20 вопросов</option>
+            </select>
+          </label>
+          <label class="check-field">
+            <input id="shuffleToggle" type="checkbox" checked>
+            <span>Перемешать вопросы</span>
+          </label>
+        </div>
+        <button class="primary-button" id="startButton" type="button" disabled>Начать тренировку <span>→</span></button>
+      </div>
+
+      <div class="info-grid">
+        <article class="info-card">
+          <span class="info-number">01</span>
+          <h3>Сразу видите ошибку</h3>
+          <p>После ответа правильный вариант подсвечивается, чтобы можно было сразу повторить правило.</p>
+        </article>
+        <article class="info-card">
+          <span class="info-number">02</span>
+          <h3>Прогресс остаётся у вас</h3>
+          <p>Результаты хранятся в браузере. Никаких аккаунтов и передачи ответов на сервер.</p>
+        </article>
+        <article class="info-card">
+          <span class="info-number">03</span>
+          <h3>Работает на телефоне</h3>
+          <p>Сайт собран из обычных HTML, CSS и JavaScript и подходит для размещения на GitHub Pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="quizView" hidden>
+      <div class="quiz-topbar">
+        <button class="back-button" id="quitButton" type="button">← Завершить</button>
+        <div class="quiz-meta">
+          <span id="quizModeLabel">Случайный билет</span>
+          <span class="meta-separator">·</span>
+          <span id="quizThemeLabel">Все темы</span>
+        </div>
+        <div class="timer" id="timer" aria-live="polite">20:00</div>
+      </div>
+      <div class="progress-row">
+        <span id="progressText">Вопрос 1 из 20</span>
+        <span id="scoreText">Верно 0</span>
+      </div>
+      <div class="progress-track"><span id="progressBar"></span></div>
+
+      <div class="quiz-layout">
+        <article class="question-card panel">
+          <div class="question-kicker" id="questionKicker">Тема 1 · Вопрос 1</div>
+          <h1 id="questionText">Загрузка вопроса…</h1>
+          <div class="answers" id="answers"></div>
+          <div class="answer-note" id="answerNote" hidden></div>
+          <div class="quiz-actions">
+            <button class="primary-button next-button" id="nextButton" type="button" hidden>Следующий вопрос <span>→</span></button>
+          </div>
+        </article>
+        <aside class="quiz-aside">
+          <div class="aside-card panel">
+            <span class="card-label">Правило тренировки</span>
+            <strong>Отвечайте самостоятельно</strong>
+            <p>В режиме билета результат считается по всем 20 вопросам. Для успешного прохождения допускается не более двух ошибок.</p>
+          </div>
+          <div class="aside-card panel compact">
+            <span class="card-label">Сессия</span>
+            <div class="session-stat"><span>Правильные ответы</span><strong id="asideCorrect">0</strong></div>
+            <div class="session-stat"><span>Ошибки</span><strong id="asideErrors">0</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="resultView" hidden>
+      <div class="result-card panel">
+        <div class="result-icon" id="resultIcon">✓</div>
+        <p class="eyebrow">Тренировка завершена</p>
+        <h1 id="resultTitle">Результат готов</h1>
+        <p class="result-subtitle" id="resultSubtitle"></p>
+        <div class="result-stats">
+          <div><strong id="resultCorrect">0</strong><span>верно</span></div>
+          <div><strong id="resultErrors">0</strong><span>ошибок</span></div>
+          <div><strong id="resultPercent">0%</strong><span>результат</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-button" id="retryButton" type="button">Повторить режим <span>↻</span></button>
+          <button class="secondary-button" id="homeButton" type="button">Вернуться к выбору</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>БДД Тренажёр</span>
+    <span>Статическая версия для GitHub Pages</span>
+  </footer>
+</body>
+</html>
